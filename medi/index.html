@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDI demo — Emma Gelman</title>
+  <meta name="description" content="A walkthrough of MEDI, an iPhone app from DU Hacksgiving that reads pill bottle labels, builds a pill box and rings an alarm until you take your meds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700;800&display=swap" />
+  <style>
+    /* MEDI's own palette: deep purple ink on a blush-to-white ground, yellow for actions. */
+    :root {
+      --bg: #FFFFFF;
+      --blush: #FFEEEB;
+      --ink: #2A1450;
+      --ink-soft: #5E4D7E;
+      --surface: #FFFFFF;
+      --line: #DED3EC;
+      --accent: #FDC420;
+      --on-accent: #2A1450;
+      --ok: #2FB13A;
+      --font: "Karla", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8;
+        --surface: #1E1236; --line: #382A58; --ok: #4FD55B; color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8;
+      --surface: #1E1236; --line: #382A58; --ok: #4FD55B; color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--blush) 0, var(--bg) 560px) no-repeat, var(--bg);
+      background-color: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.55 var(--font);
+      padding: 28px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+    }
+    a { color: inherit; }
+    .page { max-width: 1040px; margin: 0 auto; display: grid; gap: 44px; }
+
+    .back { font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+    .back:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Header */
+    .eyebrow {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-soft); margin: 22px 0 12px;
+    }
+    h1 { font-size: clamp(56px, 11vw, 96px); line-height: 0.9; font-weight: 800; letter-spacing: 0.02em; margin: 0 0 16px; }
+    .lede { font-size: 21px; line-height: 1.4; font-weight: 500; max-width: 32ch; margin: 0 0 12px; text-wrap: balance; }
+    .intro { max-width: 60ch; margin: 0 0 22px; color: var(--ink-soft); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .links a {
+      display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 700; text-decoration: none;
+      border: 2px solid var(--ink);
+    }
+    .links a.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .links a:hover { text-decoration: underline; }
+    .links a:focus-visible, .step-list button:focus-visible, .nav button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    /* Walkthrough */
+    .demo {
+      display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: start;
+    }
+    .phone {
+      width: 300px; aspect-ratio: 1206 / 2622; border-radius: 44px; padding: 10px;
+      background: #1A0D33; box-shadow: 0 24px 48px -20px rgba(42, 20, 80, 0.45);
+      position: relative;
+    }
+    .phone img {
+      display: block; width: 100%; height: 100%; border-radius: 34px; object-fit: cover; background: #FFEEEB;
+    }
+    .caption { min-height: 190px; }
+    .count { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 4px 0 6px; }
+    .caption h2 { font-size: 34px; line-height: 1.1; font-weight: 800; margin: 0 0 12px; }
+    .caption p { margin: 0; max-width: 46ch; font-size: 18px; }
+    .nav { display: flex; gap: 10px; margin: 22px 0 26px; }
+    .nav button {
+      font: 700 16px/1 var(--font); padding: 12px 20px; border-radius: 999px; cursor: pointer;
+      border: 2px solid var(--ink); background: transparent; color: var(--ink);
+    }
+    .nav button.next { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .nav button:disabled { opacity: 0.35; cursor: default; }
+    .step-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; max-width: 520px; }
+    .step-list button {
+      width: 100%; text-align: left; font: 500 15px/1.3 var(--font); color: var(--ink-soft);
+      background: none; border: 0; padding: 7px 10px; border-radius: 10px; cursor: pointer;
+      display: flex; gap: 10px; align-items: baseline;
+    }
+    .step-list button span { font-weight: 700; min-width: 1.6em; }
+    .step-list button:hover { background: var(--surface); color: var(--ink); }
+    .step-list button[aria-current="step"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 2px var(--line); }
+    .hint { font-size: 14px; color: var(--ink-soft); margin: 14px 0 0; }
+
+    /* Notes */
+    .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .note-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+    .note-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .note-card p { margin: 0; color: var(--ink-soft); }
+
+    @media (max-width: 820px) {
+      .demo { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
+      .caption { min-height: 0; width: 100%; max-width: 520px; }
+      .phone { width: min(280px, 78vw); border-radius: 40px; }
+      .notes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .step-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <a class="back" href="../index.html">&larr; Back to the desk</a>
+      <p class="eyebrow">DU Hacksgiving · November 2026</p>
+      <h1>MEDI</h1>
+      <p class="lede">An iPhone app that reads your pill bottles and won't let you skip a dose.</p>
+      <p class="intro">
+        Scan the label on each prescription bottle and MEDI fills in the medicine, dose, times and expiry date,
+        then builds a pill box for the week. When a dose is due, an alarm fills the screen and stays until you
+        confirm you took it. Everything runs on the phone: there's no server, account or AI service.
+        Built in about six hours with Claude Code, from screens our team designed in Figma.
+      </p>
+      <ul class="links">
+        <li><a class="primary" href="how-it-works.html">How it works</a></li>
+        <li><a href="https://github.com/emmagelman-alt/DU-HACKSGIVING" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li>
+        <li><a href="https://github.com/emmagelman-alt/DU-HACKSGIVING/blob/main/PROMPT_LOG.md" target="_blank" rel="noopener noreferrer">Prompt log</a></li>
+      </ul>
+    </header>
+
+    <!-- MEDI is a native iPhone app, so it can't run in a browser. This walks through the real
+         screens, captured in the iOS simulator with made-up demo data. -->
+    <section class="demo" aria-label="App walkthrough">
+      <div class="phone">
+        <img id="shot" src="screens/welcome.jpg" width="600" height="1304" alt="" />
+      </div>
+      <div>
+        <div class="caption" aria-live="polite">
+          <p class="count" id="count">Step 1 of 12</p>
+          <h2 id="title"></h2>
+          <p id="text"></p>
+        </div>
+        <div class="nav">
+          <button type="button" id="prev">Back</button>
+          <button type="button" id="next" class="next">Next</button>
+        </div>
+        <ol class="step-list" id="steps" aria-label="All steps"></ol>
+        <p class="hint">Tip: the arrow keys move between steps.</p>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="About this demo">
+      <article class="note-card">
+        <h3>Why screenshots?</h3>
+        <p>MEDI is a native SwiftUI app for iOS 26, so it runs on an iPhone, not in a browser. These are the real screens from the iOS simulator.</p>
+      </article>
+      <article class="note-card">
+        <h3>Made-up data</h3>
+        <p>The patient, doctors, pharmacy and label are all invented for the demo. The simulator has no camera, so a drawn test label stands in for a real bottle.</p>
+      </article>
+      <article class="note-card">
+        <h3>The raw AI version</h3>
+        <p>The first version Claude Code built, before our Figma redesign, is kept unchanged in <a href="https://github.com/emmagelman-alt/DU-HACKSGIVING/tree/main/original-app-no-edits" target="_blank" rel="noopener noreferrer">original-app-no-edits</a>.</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // Each step is one screen. The scan step plays its frames so the fields turn green one by one.
+    var STEPS = [
+      { title: "Welcome", img: "welcome",
+        text: "The first screen you see. START asks for permission to set alarms and send notifications.",
+        alt: "Welcome to MEDI, with the moon and sun mascots and a START button" },
+      { title: "An empty pill box", img: "onboarding",
+        text: "Before any medicine is added, the sun points an arrow at the + tab, which glows green, so you know where to begin.",
+        alt: "The empty home screen, with the sun pointing an arrow at the glowing + tab" },
+      { title: "Scan the label", frames: ["scan-1", "scan-2", "scan-3", "scan-4"],
+        text: "Hold the bottle up and turn it slowly. The label is read on the phone, and each field turns green once two reads agree. Photos from your library work too.",
+        alt: "The scan screen reading a pharmacy label, with the medicine name, dose and time filling in and turning green" },
+      { title: "Check the details", img: "confirm",
+        text: "Every field can be edited before it's saved. If the label has no exact time, MEDI shows the part of the day instead, like Morning.",
+        alt: "The confirm page for Levothyroxine: dosage, time, expiry and provider, each with an edit pencil" },
+      { title: "Added", img: "added",
+        text: "Add another goes straight back to the scanner, so you can scan every bottle in one go. Done opens the pill box.",
+        alt: "Levothyroxine added to pillbox, with Add another and Done buttons" },
+      { title: "Today's doses", img: "home",
+        text: "Home lists the day's doses in time order, with a check once each one is taken. The arrows step through other days.",
+        alt: "The daily pill summary for Sunday, with three doses checked off" },
+      { title: "The pill box", img: "pillbox",
+        text: "One compartment per medicine, with a drawing of the pill made from the label's description. Orange means it expires within a week. Red means it has expired.",
+        alt: "The pill box grid: Lisinopril, Metformin in orange, Amoxicillin, Atorvastatin in red and Vitamin D3" },
+      { title: "One medicine", img: "detail",
+        text: "Tap a compartment to see its dose, times, expiry date and prescriber. Contact provider writes a refill request for you to send by text or email.",
+        alt: "The Metformin card: dosage, times, expiry date in orange, provider, and buttons to delete, go back or contact the provider" },
+      { title: "Time for your meds", img: "take",
+        text: "When a dose is due, an alarm fills the Lock Screen and rings through Silent. Sliding to stop opens this screen, which can't be closed until you tap I took it or snooze.",
+        alt: "Time for your night meds: Atorvastatin 20 mg, with I took it and Snooze buttons" },
+      { title: "Snooze, within limits", img: "snooze",
+        text: "You can push a reminder back, but only to a time in the same part of the day, so a morning dose can't slide into the afternoon.",
+        alt: "The snooze options: 10, 15 or 30 minutes, 1 hour, or pick a time before the night period ends" },
+      { title: "Expiry alerts", img: "alerts",
+        text: "Warnings arrive 30, 14 and 7 days before a bottle expires, and on the day. An expired bottle asks for a new scan to confirm you have a fresh supply.",
+        alt: "The alerts list: one expired medicine and three expiring soon, each with Scan new bottle and Message buttons" },
+      { title: "Your info", img: "info",
+        text: "The patient's name is read from the label. Insurance, conditions and allergies sit alongside it, with Settings at the bottom.",
+        alt: "The info screen for the demo patient: insurance, conditions and allergies" }
+    ];
+
+    var shot = document.getElementById("shot");
+    var titleEl = document.getElementById("title");
+    var textEl = document.getElementById("text");
+    var countEl = document.getElementById("count");
+    var prevBtn = document.getElementById("prev");
+    var nextBtn = document.getElementById("next");
+    var list = document.getElementById("steps");
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var current = 0;
+    var timer = null;
+
+    function src(name) { return "screens/" + name + ".jpg"; }
+
+    // Load every screen up front so stepping through doesn't flash.
+    STEPS.forEach(function (s) {
+      (s.frames || [s.img]).forEach(function (n) { var i = new Image(); i.src = src(n); });
+    });
+
+    var buttons = STEPS.map(function (s, i) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<span>" + (i + 1) + "</span>";
+      b.appendChild(document.createTextNode(s.title));
+      b.addEventListener("click", function () { show(i); });
+      li.appendChild(b);
+      list.appendChild(li);
+      return b;
+    });
+
+    function show(i) {
+      current = Math.max(0, Math.min(STEPS.length - 1, i));
+      var s = STEPS[current];
+      clearInterval(timer);
+      if (s.frames) {
+        var f = reduceMotion ? s.frames.length - 1 : 0;
+        shot.src = src(s.frames[f]);
+        if (!reduceMotion) {
+          timer = setInterval(function () {
+            f += 1;
+            if (f >= s.frames.length) { clearInterval(timer); return; }
+            shot.src = src(s.frames[f]);
+          }, 900);
+        }
+      } else {
+        shot.src = src(s.img);
+      }
+      shot.alt = s.alt;
+      titleEl.textContent = s.title;
+      textEl.textContent = s.text;
+      countEl.textContent = "Step " + (current + 1) + " of " + STEPS.length;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === STEPS.length - 1;
+      buttons.forEach(function (b, n) {
+        if (n === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+    }
+
+    prevBtn.addEventListener("click", function () { show(current - 1); });
+    nextBtn.addEventListener("click", function () { show(current + 1); });
+    document.addEventListener("keydown", function (e) {
+      if (e.target.closest && e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

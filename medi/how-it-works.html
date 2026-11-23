@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How MEDI works — Emma Gelman</title>
+<meta name="description" content="How MEDI turns a pill bottle label into alarms you can't skip, all on the iPhone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column of figures read top to bottom (label in, alarm out), each figure a flow left to right,
+   inside the MEDI app's own palette: deep purple ink on a blush-to-white ground, yellow for the part that matters. */
+:root {
+  --bg: #FFFFFF;
+  --blush: #FFEEEB;
+  --ink: #2A1450;
+  --ink-soft: #5E4D7E;
+  --surface: #FFFFFF;
+  --zone: #FBF7FF;
+  --line: #DED3EC;
+  --wire: #6B5A8C;
+  --accent: #FDC420;
+  --on-accent: #2A1450;
+  --amber: #F2922E;
+  --ok: #2FB13A;
+  --font-display: "Karla", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Karla", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236;
+    --zone: #180E2E; --line: #382A58; --wire: #A796CB; --accent: #FDC420; --on-accent: #2A1450;
+    --amber: #EE8E2C; --ok: #4FD55B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236;
+  --zone: #180E2E; --line: #382A58; --wire: #A796CB; --accent: #FDC420; --on-accent: #2A1450;
+  --amber: #EE8E2C; --ok: #4FD55B; color-scheme: dark;
+}
+
+body {
+  background: linear-gradient(180deg, var(--blush) 0, var(--bg) 520px) no-repeat, var(--bg);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 64px;
+}
+.page { max-width: 1120px; margin: 0 auto; display: grid; gap: 48px; }
+
+/* Header */
+.top { max-width: 780px; }
+.eyebrow {
+  font: 600 12px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); margin: 0 0 14px;
+}
+h1 {
+  font: 800 clamp(56px, 11vw, 104px)/0.9 var(--font-display); letter-spacing: 0.02em;
+  margin: 0 0 16px; text-transform: uppercase;
+}
+.lede { font-size: 20px; line-height: 1.45; font-weight: 500; max-width: 34ch; margin: 0 0 14px; text-wrap: balance; }
+.intro { max-width: 58ch; margin: 0 0 22px; color: var(--ink-soft); }
+.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.facts li {
+  font: 500 13px/1 var(--font-mono); padding: 9px 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--surface);
+}
+.facts li b { font-weight: 600; }
+
+/* Sample label: what goes in, what comes out */
+.sample { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 720px) { .sample { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
+.sample-head { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.sample-head h2 { font: 700 15px/1.2 var(--font-body); margin: 0; }
+.sample-head span { font: 400 12px/1.2 var(--font-mono); color: var(--ink-soft); }
+.rx {
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: 10px;
+  padding: 16px 16px 14px; font: 500 12.5px/1.65 var(--font-mono); text-transform: uppercase;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.rx .store { font-weight: 600; letter-spacing: 0.06em; border-bottom: 1.5px dashed var(--line); padding-bottom: 6px; margin-bottom: 8px; }
+.rx .drug { font-weight: 600; font-size: 14px; }
+.rx mark { background: color-mix(in srgb, var(--accent) 45%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.into { display: grid; place-items: center; color: var(--wire); font: 500 12px/1.2 var(--font-mono); text-align: center; }
+.into svg { width: 34px; height: 34px; }
+@media (max-width: 719px) { .into svg { transform: rotate(90deg); } }
+.fields {
+  list-style: none; margin: 0; padding: 6px 16px; background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 18px; min-width: 0;
+}
+.fields li { display: grid; grid-template-columns: 14px 78px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.fields li:last-child { border-bottom: 0; }
+.fields .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); align-self: center; }
+.fields .k { font: 500 12px/1.3 var(--font-mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+.fields .v { font-weight: 700; }
+.fields .from { display: block; font: 400 11.5px/1.4 var(--font-mono); color: var(--ink-soft); font-weight: 400; }
+
+/* Figures */
+section.flow { display: grid; gap: 14px; }
+.flow h2 { font: 800 28px/1.15 var(--font-display); margin: 0; text-wrap: balance; }
+.flow h2 .step { font: 600 13px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-soft); display: block; margin-bottom: 8px; text-transform: uppercase; }
+figure { margin: 0; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 20px; }
+.scroll svg { display: block; width: 100%; min-width: 820px; height: auto; color: var(--wire); }
+figcaption { max-width: 72ch; color: var(--ink-soft); }
+.swipe { display: none; font: 500 12px/1.2 var(--font-mono); color: var(--ink-soft); }
+@media (max-width: 860px) { .swipe { display: block; } }
+
+/* SVG parts */
+.zone { fill: var(--zone); stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 7 6; }
+.zone-label { font: 600 11px var(--font-mono); letter-spacing: 0.1em; fill: var(--ink-soft); }
+.node rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.node.hl rect { fill: var(--accent); stroke: var(--on-accent); }
+.n-title { font: 700 15px var(--font-body); fill: var(--ink); }
+.n-sub { font: 500 11px var(--font-mono); fill: var(--ink-soft); }
+.node.hl .n-title, .node.hl .n-sub { fill: var(--on-accent); }
+.node.out rect { fill: var(--bg); stroke-dasharray: 4 4; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 1.6; }
+.wire.out { stroke: var(--ink); stroke-width: 2.2; }
+.ah { fill: var(--wire); }
+.ah-out { fill: var(--ink); }
+.w-label { font: 500 11px var(--font-mono); fill: var(--ink-soft); }
+.w-label.strong { fill: var(--ink); font-weight: 600; }
+.bottle-body { fill: var(--amber); }
+.bottle-cap { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.bottle-label { fill: var(--surface); }
+.bottle-lines { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+.cap-text { font: 600 12px var(--font-body); fill: var(--ink); }
+
+/* Hard parts */
+.parts { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.part { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 20px 20px 8px; min-width: 0; }
+.part h3 { font: 800 19px/1.2 var(--font-display); margin: 0 0 10px; text-wrap: balance; }
+.part ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.part li { padding-left: 2px; }
+.part li::marker { color: var(--ink-soft); }
+.part .uses { font: 500 12px/1.5 var(--font-mono); color: var(--ink-soft); border-top: 1px solid var(--line); margin-top: 14px; padding: 10px 0 12px; }
+code { font: 500 0.88em var(--font-mono); }
+
+/* Footer */
+.foot { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); border-top: 1.5px solid var(--line); padding-top: 24px; }
+@media (min-width: 820px) { .foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; } }
+.foot h2 { font: 700 15px/1.2 var(--font-body); margin: 0 0 10px; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 8px; background: var(--zone); border: 1px solid var(--line); }
+.foot p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+
+.back { display: inline-block; margin: 0 0 22px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+body { margin: 0; }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="top">
+    <div>
+      <a class="back" href="index.html">&larr; Back to the MEDI demo</a>
+      <p class="eyebrow">DU Hacksgiving 2026 · How it works</p>
+      <h1>MEDI</h1>
+      <p class="lede">From a pill bottle to an alarm you can't ignore, all on the phone.</p>
+      <p class="intro">Point the camera at a prescription label. MEDI reads it on the iPhone, checks what it read, saves the medicine, and sets alarms that stay on screen until you confirm the dose. There is no server, no account and no AI service.</p>
+      <ul class="facts">
+        <li><b>iOS 26</b> · SwiftUI</li>
+        <li><b>30</b> Swift files, about <b>6,600</b> lines</li>
+        <li><b>0</b> third-party packages</li>
+        <li>Works offline</li>
+      </ul>
+    </div>
+  </header>
+
+    <section class="sample" aria-label="Example scan">
+      <div class="sample-head">
+        <h2>One scan, start to finish</h2>
+        <span>Example label, made-up details</span>
+      </div>
+      <div class="rx" aria-label="Example prescription label">
+        <div class="store">Main Street Pharmacy</div>
+        <div>Rx# 0482913 &nbsp; Date 11/02/26</div>
+        <div>Jordan Rivera</div>
+        <div class="drug"><mark>Metformin 500 mg</mark> Tab</div>
+        <div><mark>Take 1 tablet</mark> by mouth <mark>twice daily</mark> <mark>with food</mark></div>
+        <div>Qty 60 &nbsp; Refills 2</div>
+        <div><mark>Discard after 11/02/27</mark></div>
+        <div><mark>Prscrbr: Chen, Sarah MD</mark></div>
+      </div>
+      <div class="into" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h22M19 9l8 8-8 8"/></svg>
+      </div>
+      <ul class="fields" aria-label="What MEDI fills in">
+        <li><span class="dot"></span><span class="k">Name</span><span class="v">Metformin</span></li>
+        <li><span class="dot"></span><span class="k">Dose</span><span class="v">500 mg · 1 tablet</span></li>
+        <li><span class="dot"></span><span class="k">Time</span><span class="v">Morning, Evening<span class="from">from "twice daily"</span></span></li>
+        <li><span class="dot"></span><span class="k">Expires</span><span class="v">Nov 2, 2027</span></li>
+        <li><span class="dot"></span><span class="k">Provider</span><span class="v">Dr. Sarah Chen<span class="from">from "Prscrbr: Chen, Sarah MD"</span></span></li>
+        <li><span class="dot"></span><span class="k">Note</span><span class="v">Take with food</span></li>
+      </ul>
+    </section>
+
+  <section class="flow" aria-labelledby="f1">
+    <h2 id="f1"><span class="step">Part 1</span>Reading the label</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1160 290" role="img" aria-label="The label's text is read on the phone by the camera or from photos. Each read is parsed and votes, a field is accepted once two reads agree, then you confirm and it is saved. Only a refill message leaves the phone, when you press Send.">
+          <defs>
+            <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="ah1o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-out" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <rect class="zone" x="140" y="14" width="890" height="262" rx="24"/>
+          <text class="zone-label" x="162" y="40">ON THE IPHONE · NO SERVER, NO ACCOUNT</text>
+
+          <!-- Pill bottle, outside the phone -->
+          <rect class="bottle-cap" x="40" y="62" width="60" height="26" rx="6"/>
+          <rect class="bottle-body" x="34" y="88" width="72" height="156" rx="12"/>
+          <rect class="bottle-label" x="40" y="126" width="60" height="78" rx="4"/>
+          <path class="bottle-lines" d="M48 142h44M48 156h34M48 170h44M48 184h26"/>
+          <text class="cap-text" x="70" y="268" text-anchor="middle">Pill bottle</text>
+
+          <!-- Column 1: read -->
+          <g class="node"><rect x="170" y="56" width="165" height="70" rx="14"/>
+            <text class="n-title" x="184" y="85">Live camera</text><text class="n-sub" x="184" y="106">VisionKit scanner</text></g>
+          <g class="node"><rect x="170" y="176" width="165" height="70" rx="14"/>
+            <text class="n-title" x="184" y="205">Label photos</text><text class="n-sub" x="184" y="226">PhotosUI + Vision</text></g>
+
+          <!-- Column 2: understand -->
+          <g class="node hl"><rect x="395" y="56" width="165" height="70" rx="14"/>
+            <text class="n-title" x="409" y="85">ScanSession</text><text class="n-sub" x="409" y="106">every read votes</text></g>
+          <g class="node"><rect x="395" y="176" width="165" height="70" rx="14"/>
+            <text class="n-title" x="409" y="205">LabelParser</text><text class="n-sub" x="409" y="226">rules + 387 drugs</text></g>
+
+          <!-- Column 3: keep -->
+          <g class="node"><rect x="620" y="56" width="165" height="70" rx="14"/>
+            <text class="n-title" x="634" y="85">Confirm page</text><text class="n-sub" x="634" y="106">SwiftUI, tap to edit</text></g>
+          <g class="node"><rect x="620" y="176" width="165" height="70" rx="14"/>
+            <text class="n-title" x="634" y="205">SwiftData</text><text class="n-sub" x="634" y="226">meds, bottles, doses</text></g>
+
+          <!-- Column 4: hand-offs -->
+          <g class="node"><rect x="845" y="56" width="165" height="70" rx="14"/>
+            <text class="n-title" x="859" y="85">Scheduler</text><text class="n-sub" x="859" y="106">sets alarms (Part 2)</text></g>
+          <g class="node"><rect x="845" y="176" width="165" height="70" rx="14"/>
+            <text class="n-title" x="859" y="205">Refill message</text><text class="n-sub" x="859" y="226">MessageUI</text></g>
+
+          <!-- Provider, outside the phone -->
+          <g class="node out"><rect x="1060" y="176" width="92" height="70" rx="14"/>
+            <text class="n-title" x="1106" y="216" text-anchor="middle">Provider</text></g>
+          <text class="w-label strong" x="1106" y="266" text-anchor="middle">you press Send</text>
+
+          <!-- Wires -->
+          <path class="wire" d="M106 91H167" marker-end="url(#ah1)"/>
+          <path class="wire" d="M106 211H167" marker-end="url(#ah1)"/>
+          <path class="wire" d="M335 91H392" marker-end="url(#ah1)"/>
+          <text class="w-label" x="363" y="83" text-anchor="middle">frames</text>
+          <path class="wire" d="M335 211H363V111H392" marker-end="url(#ah1)"/>
+          <path class="wire" d="M477 129V173" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+          <text class="w-label" x="487" y="155">parses each read</text>
+          <path class="wire" d="M560 91H617" marker-end="url(#ah1)"/>
+          <text class="w-label" x="588" y="83" text-anchor="middle">2 agree</text>
+          <path class="wire" d="M702 126V173" marker-end="url(#ah1)"/>
+          <text class="w-label" x="711" y="155">save</text>
+          <path class="wire" d="M785 190H820V91H842" marker-end="url(#ah1)"/>
+          <path class="wire" d="M785 211H842" marker-end="url(#ah1)"/>
+          <text class="w-label" x="813" y="230" text-anchor="middle">Rx #</text>
+          <path class="wire out" d="M1010 211H1056" marker-end="url(#ah1o)"/>
+        </svg>
+      </div>
+      <p class="swipe">Swipe sideways to see the whole diagram.</p>
+      <figcaption>The camera reads the label many times a second, and any one read can be wrong because of glare or text behind the bottle. So ScanSession parses each read on its own and counts it as a vote. A field fills in once two reads agree, and a still photo counts as two. You check the result, and it is saved on the phone. The only thing that ever leaves is a refill message, and only when you press Send.</figcaption>
+    </figure>
+  </section>
+
+  <section class="flow" aria-labelledby="f2">
+    <h2 id="f2"><span class="step">Part 2</span>When a dose is due</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1160 320" role="img" aria-label="The scheduler sets an AlarmKit alarm and backup reminders for each dose. The alarm's Taken button saves the dose directly. Sliding to stop opens the take screen, which stays until you take the dose or snooze it; snoozing sets the alarm again for later. Tapping a backup reminder also opens the take screen.">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <g class="node"><rect x="30" y="70" width="190" height="70" rx="14"/>
+            <text class="n-title" x="46" y="99">Scheduler</text><text class="n-sub" x="46" y="120">every dose time</text></g>
+          <g class="node"><rect x="300" y="70" width="190" height="70" rx="14"/>
+            <text class="n-title" x="316" y="99">AlarmKit alarm</text><text class="n-sub" x="316" y="120">Lock Screen + Watch</text></g>
+          <g class="node hl"><rect x="600" y="70" width="190" height="70" rx="14"/>
+            <text class="n-title" x="616" y="99">Take screen</text><text class="n-sub" x="616" y="120">stays until you answer</text></g>
+          <g class="node"><rect x="900" y="70" width="210" height="70" rx="14"/>
+            <text class="n-title" x="916" y="99">Dose saved</text><text class="n-sub" x="916" y="120">DoseLog in SwiftData</text></g>
+          <g class="node"><rect x="300" y="230" width="190" height="70" rx="14"/>
+            <text class="n-title" x="316" y="259">Backup reminders</text><text class="n-sub" x="316" y="280">UserNotifications</text></g>
+
+          <path class="wire" d="M220 105H297" marker-end="url(#ah2)"/>
+          <text class="w-label" x="258" y="97" text-anchor="middle">sets</text>
+          <path class="wire" d="M490 105H597" marker-end="url(#ah2)"/>
+          <text class="w-label" x="543" y="97" text-anchor="middle">slide to stop</text>
+          <path class="wire" d="M790 105H897" marker-end="url(#ah2)"/>
+          <text class="w-label" x="843" y="97" text-anchor="middle">I took it</text>
+          <path class="wire" d="M395 70V40H1005V67" marker-end="url(#ah2)"/>
+          <text class="w-label" x="700" y="31" text-anchor="middle">Taken button saves the dose without opening the app</text>
+          <path class="wire" d="M650 140V182H125V143" marker-end="url(#ah2)"/>
+          <text class="w-label" x="390" y="174" text-anchor="middle">Snooze sets the alarm again for later</text>
+          <path class="wire" d="M80 140V265H297" marker-end="url(#ah2)"/>
+          <text class="w-label" x="190" y="257" text-anchor="middle">backups 5–90 min</text>
+          <path class="wire" d="M490 265H700V143" marker-end="url(#ah2)"/>
+          <text class="w-label" x="595" y="257" text-anchor="middle">tap a reminder</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe sideways to see the whole diagram.</p>
+      <figcaption>Each dose gets an AlarmKit alarm, which fills the Lock Screen, rings through Silent and shows on Apple Watch, plus backup notifications until it's confirmed. Sliding to stop doesn't end the reminder: it opens a screen that can't be closed until you take the dose or snooze it. That screen is saved to disk, so quitting the app doesn't skip it. If MEDI is already open when the alarm rings, the screen appears right away.</figcaption>
+    </figure>
+  </section>
+
+  <section class="parts" aria-label="The hard parts">
+    <article class="part">
+      <h3>Reading a curved, shiny label</h3>
+      <ul>
+        <li>Glare can change a letter in a drug name, and text from behind the bottle can get mixed in. Voting across reads fixes that, and a later majority can still correct a field.</li>
+        <li>Drug names are checked against 387 generic and brand names, which fixes a one-letter misread.</li>
+        <li>The same names go to Vision as custom words, so it stops "correcting" them into English words.</li>
+        <li>Dose times come only from the directions line, not from warnings or other text on the label.</li>
+      </ul>
+      <p class="uses">VisionKit · Vision · PhotosUI · <code>ScanSession</code> · <code>LabelParser</code> · <code>KnownDrugs</code></p>
+    </article>
+    <article class="part">
+      <h3>An alarm you can't skip</h3>
+      <ul>
+        <li>The Taken button runs an App Intent that logs the dose and counts down the pills without opening the app.</li>
+        <li>Slide to stop runs a second App Intent that opens the take screen.</li>
+        <li>Snooze keeps the dose inside its part of the day, so a morning dose can't slide into the night.</li>
+        <li>Backup notifications follow at 5, 10, 15, 20, 30, 45, 60 and 90 minutes.</li>
+      </ul>
+      <p class="uses">AlarmKit · App Intents · UserNotifications · CryptoKit (stable alarm IDs)</p>
+    </article>
+    <article class="part">
+      <h3>Expiry and refills</h3>
+      <ul>
+        <li>Each bottle keeps its own expiry date. Its pill box compartment turns orange a week before and red once it has expired.</li>
+        <li>Warnings arrive 30, 14 and 7 days before, and on the day.</li>
+        <li>Pills are counted from the bottle that expires first.</li>
+        <li>A refill request is written with the Rx number. You pick text or email and press Send yourself.</li>
+      </ul>
+      <p class="uses">SwiftData · UserNotifications · MessageUI</p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <h2>Apple frameworks only</h2>
+      <ul class="chips">
+        <li>SwiftUI</li><li>Observation</li><li>SwiftData</li><li>VisionKit</li><li>Vision</li><li>PhotosUI</li>
+        <li>AlarmKit</li><li>App Intents</li><li>UserNotifications</li><li>MessageUI</li><li>CryptoKit</li>
+      </ul>
+    </div>
+    <div>
+      <h2>How we tested it</h2>
+      <p>Launch options load demo medicines and open any screen directly. A script regenerates every screen as a screenshot for the Figma redesign. Drawn test labels replay line by line through the scanner, since the simulator has no camera. A build step re-signs simulator builds so the alarm buttons work there too.</p>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>
