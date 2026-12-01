@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MEDI Help and Support</title>
+<meta name="description" content="Help with MEDI: adding medicines, reminders that don't ring, MEDI Unlimited and getting in touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* A plain reading page in the MEDI app's palette: deep purple ink on a blush-to-white ground. */
+:root {
+  --bg: #FFFFFF; --blush: #FFEEEB; --ink: #2A1450; --ink-soft: #5E4D7E;
+  --surface: #FFFFFF; --line: #DED3EC; --accent: #FDC420; --on-accent: #2A1450;
+  --font-body: "Karla", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236; --line: #382A58;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236; --line: #382A58;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: linear-gradient(180deg, var(--blush) 0, var(--bg) 420px) no-repeat, var(--bg);
+  background-color: var(--bg);
+  color: var(--ink);
+  font: 18px/1.6 var(--font-body);
+  padding: 36px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+}
+main { max-width: 680px; margin: 0 auto; }
+.back { display: inline-block; margin: 0 0 22px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+.eyebrow { font: 600 12px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 12px; }
+h1 { font: 800 clamp(36px, 8vw, 52px)/1.05 var(--font-body); margin: 0 0 18px; }
+h2 { font: 800 23px/1.25 var(--font-body); margin: 40px 0 10px; }
+p, li { max-width: 62ch; }
+ol, ul { padding-left: 24px; }
+li { margin: 6px 0; }
+li::marker { color: var(--ink-soft); font-weight: 700; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.contact {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 18px 22px; margin: 0 0 8px;
+}
+.contact p { margin: 0; }
+.contact .big { font-weight: 700; font-size: 21px; margin-bottom: 4px; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1.5px solid var(--line); color: var(--ink-soft); font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&larr; About MEDI</a>
+  <p class="eyebrow">MEDI · Help and support</p>
+  <h1>How can we help?</h1>
+
+  <section class="contact" aria-label="Contact">
+    <p class="big">Write to us</p>
+    <p><a href="mailto:emma.gelman@icloud.com">emma.gelman@icloud.com</a>. Please say which iPhone and iOS version you have. Don't send health details or photos of your labels.</p>
+  </section>
+
+  <h2>Adding a medicine</h2>
+  <ol>
+    <li>Tap <b>+</b> in the bottom bar.</li>
+    <li>Hold the pill bottle in front of the camera and turn it slowly so MEDI can read the whole label. You can also use photos of the label instead.</li>
+    <li>Check every field MEDI filled in, tap any field to fix it, then add the medicine to your pill box.</li>
+  </ol>
+  <p>Want to see how it works first? On the scan screen, choose <b>Try an example label</b>.</p>
+
+  <h2>My reminder didn't ring</h2>
+  <ol>
+    <li>In MEDI, open <b>Settings</b>. Under <b>Reminders</b>, both Lock Screen alarms and Notifications should show a green tick. If not, tap <b>Turn on reminders</b>.</li>
+    <li>If you turned them off earlier, open the iPhone Settings app, tap <b>Apps &rarr; MEDI</b>, and turn on Alarms and Notifications.</li>
+    <li>Back in MEDI, tap <b>Test reminder</b>. An alarm should ring one minute later.</li>
+  </ol>
+  <p>Reminder times for the morning, afternoon, evening and night are in <b>Settings &rarr; Reminder times</b>.</p>
+
+  <h2>Keeping medicine names private</h2>
+  <p>Turn on <b>Settings &rarr; Privacy &rarr; Hide medicine names</b>. Reminders on the Lock Screen and Apple Watch then say "Morning meds" instead of naming each medicine.</p>
+
+  <h2>MEDI Unlimited</h2>
+  <ul>
+    <li>Your first 3 medicines are free, with every feature. MEDI Unlimited ($2.99 a month) lets you add more.</li>
+    <li>Got a new iPhone or reinstalled MEDI? Tap <b>Settings &rarr; MEDI Unlimited &rarr; Restore purchases</b>.</li>
+    <li>To cancel, open the iPhone Settings app, tap your name, then <b>Subscriptions</b>. Medicines you've already added keep their alarms after you cancel.</li>
+    <li>Refunds are handled by Apple at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</li>
+  </ul>
+
+  <h2>Moving to a new iPhone</h2>
+  <p>MEDI keeps everything on your iPhone, with no account. Your medicines move to a new iPhone when you restore it from an iCloud or computer backup, or set it up with Quick Start.</p>
+
+  <h2>Deleting your data</h2>
+  <p>Go to <b>Settings &rarr; Privacy &rarr; Delete all data</b>, or delete the MEDI app. See the <a href="privacy.html">privacy policy</a> for what MEDI stores.</p>
+
+  <footer>
+    <p>MEDI is a reminder tool, not medical advice. Always check details against your label, and ask your pharmacist or doctor if you're unsure. In an emergency, call your local emergency number.</p>
+  </footer>
+</main>
+</body>
+</html>

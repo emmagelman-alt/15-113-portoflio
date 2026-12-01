@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MEDI Privacy Policy</title>
+<meta name="description" content="MEDI collects no data. Your medicines, health details and label photos stay on your iPhone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* A plain reading page in the MEDI app's palette: deep purple ink on a blush-to-white ground. */
+:root {
+  --bg: #FFFFFF; --blush: #FFEEEB; --ink: #2A1450; --ink-soft: #5E4D7E;
+  --surface: #FFFFFF; --line: #DED3EC; --accent: #FDC420; --on-accent: #2A1450;
+  --font-body: "Karla", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236; --line: #382A58;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #130A24; --blush: #1D1035; --ink: #F2EBFF; --ink-soft: #B8A8D8; --surface: #1E1236; --line: #382A58;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: linear-gradient(180deg, var(--blush) 0, var(--bg) 420px) no-repeat, var(--bg);
+  background-color: var(--bg);
+  color: var(--ink);
+  font: 18px/1.6 var(--font-body);
+  padding: 36px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+}
+main { max-width: 680px; margin: 0 auto; }
+.back { display: inline-block; margin: 0 0 22px; font-weight: 500; color: var(--ink-soft); text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+.eyebrow { font: 600 12px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 12px; }
+h1 { font: 800 clamp(36px, 8vw, 52px)/1.05 var(--font-body); margin: 0 0 18px; }
+h2 { font: 800 23px/1.25 var(--font-body); margin: 40px 0 10px; }
+p, li { max-width: 62ch; }
+ul { padding-left: 22px; }
+li { margin: 6px 0; }
+li::marker { color: var(--ink-soft); }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.short {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 6px 22px; margin: 0 0 8px;
+}
+.short ul { list-style: none; padding: 0; }
+.short li { padding-left: 30px; position: relative; font-weight: 500; }
+.short li::before {
+  content: ""; position: absolute; left: 0; top: 0.35em; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent);
+}
+.updated { font: 500 13px/1.4 var(--font-mono); color: var(--ink-soft); margin: 0 0 26px; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1.5px solid var(--line); color: var(--ink-soft); font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&larr; About MEDI</a>
+  <p class="eyebrow">MEDI · Privacy policy</p>
+  <h1>Your medicines stay on your iPhone</h1>
+  <p class="updated">Last updated November 30, 2026</p>
+
+  <section class="short" aria-label="In short">
+    <ul>
+      <li>MEDI doesn't collect any data about you.</li>
+      <li>There is no account, no MEDI server, no analytics, no ads and no tracking.</li>
+      <li>Everything you enter, and every label MEDI reads, is kept only on your iPhone.</li>
+    </ul>
+  </section>
+
+  <h2>What MEDI keeps, and where</h2>
+  <p>MEDI saves the following in its own storage on your iPhone. None of it is sent to the developer or to anyone else by MEDI.</p>
+  <ul>
+    <li>Your medicines: names, strengths, doses, reminder times, notes, pill counts and expiry dates.</li>
+    <li>A photo of each bottle's label, if you scanned one, kept with that bottle.</li>
+    <li>Which doses you took, skipped or snoozed.</li>
+    <li>Providers you add: name, phone number and email address.</li>
+    <li>Your profile, if you fill it in: your name, birth date, insurance plan and member ID, conditions, allergies and past medicines. This is stored in a file that iOS encrypts whenever your iPhone is locked.</li>
+    <li>Settings such as your reminder times and whether to hide medicine names.</li>
+  </ul>
+  <p>If you back up your iPhone to iCloud or a computer, this data is included in that backup like any other app's data. Backups are handled by Apple and by you, not by MEDI.</p>
+
+  <h2>Camera and photos</h2>
+  <p>MEDI uses the camera, or a photo you choose, only to read the text on a prescription label. The text is read on your iPhone with Apple's built-in text recognition. Nothing is uploaded.</p>
+
+  <h2>Reminders</h2>
+  <p>Alarms and notifications are set on your iPhone by iOS, and iOS may show them on a paired Apple Watch. If you turn on <b>Hide medicine names</b> in Settings, reminders on the Lock Screen and Apple Watch don't name your medicines.</p>
+
+  <h2>Messages to your provider</h2>
+  <p>MEDI can write a refill request for you. It opens in Messages or Mail with your name, the medicine and its Rx number filled in. You choose who it goes to, and nothing is sent unless you press Send yourself. The message is then handled by Messages or Mail, like any message you write.</p>
+
+  <h2>MEDI Unlimited</h2>
+  <p>The MEDI Unlimited subscription is sold and managed by Apple through the App Store. MEDI never sees your payment details. It only asks Apple whether the subscription is active.</p>
+
+  <h2>Children</h2>
+  <p>MEDI isn't directed at children under 13, and it doesn't knowingly collect information from anyone, of any age.</p>
+
+  <h2>Deleting your data</h2>
+  <p>In MEDI, go to <b>Settings &rarr; Privacy &rarr; Delete all data</b> to erase your medicines, history and profile. Deleting the MEDI app from your iPhone also erases everything it stored.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date at the top.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy in MEDI: <a href="mailto:emma.gelman@icloud.com">emma.gelman@icloud.com</a>.</p>
+
+  <footer>
+    <p>MEDI is a reminder tool, not medical advice. Always check details against your label, and ask your pharmacist or doctor if you're unsure. <a href="support.html">Help and support</a></p>
+  </footer>
+</main>
+</body>
+</html>
