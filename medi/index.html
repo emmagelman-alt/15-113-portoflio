@@ -120,19 +120,24 @@
   <main class="page">
     <header>
       <a class="back" href="../index.html">&larr; Back to the desk</a>
-      <p class="eyebrow">DU Hacksgiving · November 2026</p>
+      <p class="eyebrow">DU Hacksgiving, then App Store prep · Nov–Dec 2026</p>
       <h1>MEDI</h1>
       <p class="lede">An iPhone app that reads your pill bottles and won't let you skip a dose.</p>
       <p class="intro">
         Scan the label on each prescription bottle and MEDI fills in the medicine, dose, times and expiry date,
         then builds a pill box for the week. When a dose is due, an alarm fills the screen and stays until you
         confirm you took it. Everything runs on the phone: there's no server, account or AI service.
-        Built in about six hours with Claude Code, from screens our team designed in Figma.
+      </p>
+      <p class="intro">
+        We built the first version in about six hours at DU Hacksgiving with Claude Code, from screens our team
+        designed in Figma. Afterwards, Codex reviewed the code and wrote tests, and Claude Code fixed what they
+        found and got MEDI ready for the App Store, with Settings and Profile tabs and a subscription for more
+        than 3 medicines.
       </p>
       <ul class="links">
         <li><a class="primary" href="how-it-works.html">How it works</a></li>
-        <li><a href="https://github.com/emmagelman-alt/DU-HACKSGIVING" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li>
-        <li><a href="https://github.com/emmagelman-alt/DU-HACKSGIVING/blob/main/PROMPT_LOG.md" target="_blank" rel="noopener noreferrer">Prompt log</a></li>
+        <li><a href="https://github.com/emmagelman-alt/MediMate" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li>
+        <li><a href="https://github.com/emmagelman-alt/MediMate/blob/main/PROMPT_LOG.md" target="_blank" rel="noopener noreferrer">Prompt log</a></li>
       </ul>
     </header>
 
@@ -144,7 +149,7 @@
       </div>
       <div>
         <div class="caption" aria-live="polite">
-          <p class="count" id="count">Step 1 of 12</p>
+          <p class="count" id="count">Step 1 of 15</p>
           <h2 id="title"></h2>
           <p id="text"></p>
         </div>
@@ -160,7 +165,7 @@
     <section class="notes" aria-label="About this demo">
       <article class="note-card">
         <h3>Why screenshots?</h3>
-        <p>MEDI is a native SwiftUI app for iOS 26, so it runs on an iPhone, not in a browser. These are the real screens from the iOS simulator.</p>
+        <p>MEDI is a native SwiftUI app for iOS 26, so it runs on an iPhone, not in a browser. These are the real screens from the iOS simulator, last taken on December 2, 2026.</p>
       </article>
       <article class="note-card">
         <h3>Made-up data</h3>
@@ -168,7 +173,7 @@
       </article>
       <article class="note-card">
         <h3>The raw AI version</h3>
-        <p>The first version Claude Code built, before our Figma redesign, is kept unchanged in <a href="https://github.com/emmagelman-alt/DU-HACKSGIVING/tree/main/original-app-no-edits" target="_blank" rel="noopener noreferrer">original-app-no-edits</a>.</p>
+        <p>The first version Claude Code built, before our Figma redesign, is kept unchanged in <a href="https://github.com/emmagelman-alt/MediMate/tree/main/original-app-no-edits" target="_blank" rel="noopener noreferrer">original-app-no-edits</a>.</p>
       </article>
     </section>
   </main>
@@ -177,14 +182,14 @@
     // Each step is one screen. The scan step plays its frames so the fields turn green one by one.
     var STEPS = [
       { title: "Welcome", img: "welcome",
-        text: "The first screen you see. START asks for permission to set alarms and send notifications.",
-        alt: "Welcome to MEDI, with the moon and sun mascots and a START button" },
+        text: "The first screen you see. START asks for permission to set alarms and send notifications. A note below it says MEDI is a reminder tool, not medical advice.",
+        alt: "Welcome to MEDI, with the moon and sun mascots, a START button and a short medical disclaimer" },
       { title: "An empty pill box", img: "onboarding",
         text: "Before any medicine is added, the sun points an arrow at the + tab, which glows green, so you know where to begin.",
         alt: "The empty home screen, with the sun pointing an arrow at the glowing + tab" },
-      { title: "Scan the label", frames: ["scan-1", "scan-2", "scan-3", "scan-4"],
+      { title: "Scan the label", frames: ["scan-1", "scan-2", "scan-3"],
         text: "Hold the bottle up and turn it slowly. The label is read on the phone, and each field turns green once two reads agree. Photos from your library work too.",
-        alt: "The scan screen reading a pharmacy label, with the medicine name, dose and time filling in and turning green" },
+        alt: "The scan screen reading a pharmacy label, with the medicine name, dose, time, expiry and provider filling in and turning green" },
       { title: "Check the details", img: "confirm",
         text: "Every field can be edited before it's saved. If the label has no exact time, MEDI shows the part of the day instead, like Morning.",
         alt: "The confirm page for Levothyroxine: dosage, time, expiry and provider, each with an edit pencil" },
@@ -193,25 +198,34 @@
         alt: "Levothyroxine added to pillbox, with Add another and Done buttons" },
       { title: "Today's doses", img: "home",
         text: "Home lists the day's doses in time order, with a check once each one is taken. The arrows step through other days.",
-        alt: "The daily pill summary for Sunday, with three doses checked off" },
+        alt: "The daily pill summary for Wednesday, with four doses checked off" },
       { title: "The pill box", img: "pillbox",
         text: "One compartment per medicine, with a drawing of the pill made from the label's description. Orange means it expires within a week. Red means it has expired.",
         alt: "The pill box grid: Lisinopril, Metformin in orange, Amoxicillin, Atorvastatin in red and Vitamin D3" },
-      { title: "One medicine", img: "detail",
-        text: "Tap a compartment to see its dose, times, expiry date and prescriber. Contact provider writes a refill request for you to send by text or email.",
-        alt: "The Metformin card: dosage, times, expiry date in orange, provider, and buttons to delete, go back or contact the provider" },
+      { title: "One medicine", img: "medicine",
+        text: "Each medicine has its own page: the dose, when to take it, the directions, and every bottle with its expiry date and pills left.",
+        alt: "The Metformin page: 500 mg twice a day at 8:00 AM and 6:00 PM, take with food, and a bottle that expires in 5 days" },
+      { title: "Ask for a refill", img: "refill",
+        text: "When a bottle runs low or expires, MEDI writes the refill request. You choose text or email, add who it goes to, and press Send yourself.",
+        alt: "A refill request to Dr. Sarah Chen for Atorvastatin, which has expired, with a Send by text or email button" },
       { title: "Time for your meds", img: "take",
         text: "When a dose is due, an alarm fills the Lock Screen and rings through Silent. Sliding to stop opens this screen, which can't be closed until you tap I took it or snooze.",
-        alt: "Time for your night meds: Atorvastatin 20 mg, with I took it and Snooze buttons" },
+        alt: "Time for your night meds: Amoxicillin 500 mg, with I took it and Snooze buttons" },
       { title: "Snooze, within limits", img: "snooze",
         text: "You can push a reminder back, but only to a time in the same part of the day, so a morning dose can't slide into the afternoon.",
-        alt: "The snooze options: 10, 15 or 30 minutes, 1 hour, or pick a time before the night period ends" },
+        alt: "The snooze options: 10 or 15 minutes later or pick a time, with a note that night meds can't be snoozed past 11:59 PM" },
       { title: "Expiry alerts", img: "alerts",
         text: "Warnings arrive 30, 14 and 7 days before a bottle expires, and on the day. An expired bottle asks for a new scan to confirm you have a fresh supply.",
-        alt: "The alerts list: one expired medicine and three expiring soon, each with Scan new bottle and Message buttons" },
-      { title: "Your info", img: "info",
-        text: "The patient's name is read from the label. Insurance, conditions and allergies sit alongside it, with Settings at the bottom.",
-        alt: "The info screen for the demo patient: insurance, conditions and allergies" }
+        alt: "The alerts list: Atorvastatin expired, and Metformin, Amoxicillin and Lisinopril expiring soon, each with Scan new bottle and Message buttons" },
+      { title: "Profile", img: "profile",
+        text: "The patient's name is read from the label. Insurance, conditions and allergies sit alongside it.",
+        alt: "The profile for the demo patient Jordan Rivera: insurance, conditions and allergies" },
+      { title: "Settings", img: "settings",
+        text: "Settings has its own tab. Set the time for each part of the day, check that alarms and notifications are on, and send a test reminder that rings a minute later.",
+        alt: "Settings: reminder times for morning, afternoon, evening and night, with checks showing Lock Screen alarms and notifications are on" },
+      { title: "MEDI Unlimited", img: "unlimited",
+        text: "The first 3 medicines are free, forever, with every feature. MEDI Unlimited, a $2.99 monthly subscription through Apple, is for adding more, and medicines already added keep their alarms if it ends. It isn't on sale yet, because MEDI hasn't been submitted to the App Store.",
+        alt: "The MEDI Unlimited card in Settings: 3 of 3 free medicines used, a Get MEDI Unlimited button and Restore purchases" }
     ];
 
     var shot = document.getElementById("shot");

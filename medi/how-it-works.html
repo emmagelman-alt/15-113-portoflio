@@ -163,13 +163,13 @@ body { margin: 0; }
   <header class="top">
     <div>
       <a class="back" href="index.html">&larr; Back to the MEDI demo</a>
-      <p class="eyebrow">DU Hacksgiving 2026 · How it works</p>
+      <p class="eyebrow">DU Hacksgiving 2026, updated December 2026 · How it works</p>
       <h1>MEDI</h1>
       <p class="lede">From a pill bottle to an alarm you can't ignore, all on the phone.</p>
       <p class="intro">Point the camera at a prescription label. MEDI reads it on the iPhone, checks what it read, saves the medicine, and sets alarms that stay on screen until you confirm the dose. There is no server, no account and no AI service.</p>
       <ul class="facts">
         <li><b>iOS 26</b> · SwiftUI</li>
-        <li><b>30</b> Swift files, about <b>6,600</b> lines</li>
+        <li><b>34</b> Swift files, about <b>7,500</b> lines</li>
         <li><b>0</b> third-party packages</li>
         <li>Works offline</li>
       </ul>
@@ -335,6 +335,7 @@ body { margin: 0; }
         <li>Slide to stop runs a second App Intent that opens the take screen.</li>
         <li>Snooze keeps the dose inside its part of the day, so a morning dose can't slide into the night.</li>
         <li>Backup notifications follow at 5, 10, 15, 20, 30, 45, 60 and 90 minutes.</li>
+        <li>Alarms are set a week ahead, and pressing Taken sets the next week, so they keep ringing even if the app isn't opened. Notifications stay under iOS's limit of 64.</li>
       </ul>
       <p class="uses">AlarmKit · App Intents · UserNotifications · CryptoKit (stable alarm IDs)</p>
     </article>
@@ -355,12 +356,13 @@ body { margin: 0; }
       <h2>Apple frameworks only</h2>
       <ul class="chips">
         <li>SwiftUI</li><li>Observation</li><li>SwiftData</li><li>VisionKit</li><li>Vision</li><li>PhotosUI</li>
-        <li>AlarmKit</li><li>App Intents</li><li>UserNotifications</li><li>MessageUI</li><li>CryptoKit</li>
+        <li>AlarmKit</li><li>App Intents</li><li>UserNotifications</li><li>MessageUI</li><li>CryptoKit</li><li>StoreKit</li>
       </ul>
     </div>
     <div>
       <h2>How we tested it</h2>
       <p>Launch options load demo medicines and open any screen directly. A script regenerates every screen as a screenshot for the Figma redesign. Drawn test labels replay line by line through the scanner, since the simulator has no camera. A build step re-signs simulator builds so the alarm buttons work there too.</p>
+      <p>After the hackathon, Codex reviewed the code against our spec and wrote regression tests from its findings. Claude Code fixed those bugs and added more tests. The suite now has over 50 tests, including UI tests that tap through the app.</p>
     </div>
   </footer>
 
